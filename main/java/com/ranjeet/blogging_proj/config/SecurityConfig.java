@@ -1,5 +1,7 @@
 package com.ranjeet.blogging_proj.config;
 
+import com.ranjeet.blogging_proj.security.JwtAuthenticationFilter;
+import com.ranjeet.blogging_proj.security.JwtService;
 import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -15,6 +17,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
 @EnableWebSecurity
@@ -22,8 +25,9 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(
-            HttpSecurity http
+            HttpSecurity http, JwtService jwtService, UserDetailsService userDetailsService
     ) throws Exception{
+        HttpStatusEntryPoint unauthorized = new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED);
         http
                 .csrf(csrf->csrf
                         .ignoringRequestMatchers("/api/**")
@@ -50,12 +54,10 @@ public class SecurityConfig {
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling(exception->exception
-                        .authenticationEntryPoint(
-                                new HttpStatusEntryPoint(
-                                        HttpStatus.UNAUTHORIZED
-                                )
-                        )
-                );
+                        .authenticationEntryPoint(unauthorized)
+                )
+                .addFilterBefore(new JwtAuthenticationFilter(jwtService, userDetailsService, unauthorized),
+                        UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }
 

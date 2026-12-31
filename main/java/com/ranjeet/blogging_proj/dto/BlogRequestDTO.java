@@ -1,7 +1,6 @@
 package com.ranjeet.blogging_proj.dto;
 
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import lombok.*;
@@ -24,7 +23,7 @@ public class BlogRequestDTO {
     private String category;
 
 
-    @NotNull(message = "AuthorId is required")
+    // Optional for older clients; authenticated identity determines the author.
     @Positive(message = "AuthorId must be positive")
     private Long authorId;
 

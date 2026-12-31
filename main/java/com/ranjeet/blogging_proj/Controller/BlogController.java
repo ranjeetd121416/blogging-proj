@@ -3,13 +3,15 @@ package com.ranjeet.blogging_proj.Controller;
 import com.ranjeet.blogging_proj.Service.BlogService;
 import com.ranjeet.blogging_proj.dto.BlogRequestDTO;
 import com.ranjeet.blogging_proj.dto.BlogResponseDTO;
+import com.ranjeet.blogging_proj.dto.PageResponseDTO;
 import com.ranjeet.blogging_proj.dto.UpdateBlogRequestDTO;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import java.util.*;
+
+import java.security.Principal;
 
 @RestController
 @RequestMapping("/api/blogs")
@@ -19,45 +21,41 @@ public class BlogController {
 
     @PostMapping
     public ResponseEntity<BlogResponseDTO> createBlog(
-            @Valid @RequestBody BlogRequestDTO request
-    ){
-        BlogResponseDTO response =blogService.createBlog(request);
-
+            @Valid @RequestBody BlogRequestDTO request, Principal principal) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(response);
+                .body(blogService.createBlog(request, principal.getName()));
+    }
+
+    @GetMapping
+    public ResponseEntity<PageResponseDTO<BlogResponseDTO>> getBlogs(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return ResponseEntity.ok(blogService.getBlogs(page, size));
     }
 
     @GetMapping("/search")
-    public ResponseEntity<List<BlogResponseDTO>> searchBlogsByAuthor(
-            @RequestParam("author") String author){
-
-        List<BlogResponseDTO> blogs = blogService
-                .searchBlogsByAuthor(author);
-        return ResponseEntity.ok(blogs);
+    public ResponseEntity<PageResponseDTO<BlogResponseDTO>> searchBlogsByAuthor(
+            @RequestParam("author") String author,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return ResponseEntity.ok(blogService.searchBlogsByAuthor(author, page, size));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<BlogResponseDTO> getBlogById(@PathVariable Long id){
-
-        BlogResponseDTO response = blogService.getBlogById(id);
-        return ResponseEntity.ok(response);
+    public ResponseEntity<BlogResponseDTO> getBlogById(@PathVariable Long id) {
+        return ResponseEntity.ok(blogService.getBlogById(id));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<BlogResponseDTO> updateBlog(
-            @PathVariable("id") Long id,
-            @Valid @RequestBody UpdateBlogRequestDTO request ){
-        BlogResponseDTO response =
-                blogService.updateBlog(id,request);
-
-        return ResponseEntity.ok(response);
+            @PathVariable Long id, @Valid @RequestBody UpdateBlogRequestDTO request,
+            Principal principal) {
+        return ResponseEntity.ok(blogService.updateBlog(id, request, principal.getName()));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteBlog(
-            @PathVariable("id") Long id){
-        blogService.deleteBlog(id);
-
+    public ResponseEntity<Void> deleteBlog(@PathVariable Long id, Principal principal) {
+        blogService.deleteBlog(id, principal.getName());
         return ResponseEntity.noContent().build();
     }
 }
